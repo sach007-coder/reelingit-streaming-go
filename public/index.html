@@ -21,6 +21,8 @@
         <nav>
             <ul>
                 <li><a href="/" class="navlink">Movies</a></li>
+                <li><a href="/account/favorites" class="navlink">Favorites</a></li>
+                <li><a href="/account/watchlist" class="navlink">Watchlist</a></li>
                 <li><a href="/account" class="navlink">My Account</a></li>
             </ul>
         </nav>
@@ -94,12 +96,23 @@
                         <dt>Original language</dt>
                         <dd id="language"></dd>
                     </dl>
+                    <button data-collection="favorites" data-label="Favorites">Add to Favorites</button>
+                    <button data-collection="watchlist" data-label="Watchlist">Add to Watchlist</button>
                 </section>
             </header>
             <ul id="genres"></ul>
             <p id="overview"></p>
             <ul id="cast"></ul>
         </article>
+    </template>
+
+    <template id="template-collection">
+        <section>
+            <h2></h2>
+            <ul id="movies-result">
+                <animated-loading data-elements="5" data-width="150px" data-height="220px"></animated-loading>
+            </ul>
+        </section>
     </template>
 
     <template id="template-register">

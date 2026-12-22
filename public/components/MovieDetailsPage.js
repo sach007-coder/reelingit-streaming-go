@@ -1,4 +1,7 @@
 import API from "../services/API.js";
+import { showError } from "../services/ErrorDialog.js";
+import Router from "../services/Router.js";
+import Store from "../services/Store.js";
 
 export default class MovieDetailsPage extends HTMLElement {
     async connectedCallback() {
@@ -49,6 +52,43 @@ export default class MovieDetailsPage extends HTMLElement {
             li.querySelector("p").textContent = name;
             return li;
         }));
+
+        this.querySelectorAll("button[data-collection]").forEach((button) => this.setupSaveButton(button, movie.id));
+    }
+
+    async setupSaveButton(button, movieId) {
+        const { collection, label } = button.dataset;
+        let saved = false;
+        let busy = false;
+        const show = () => button.textContent = `${saved ? "Remove from" : "Add to"} ${label}`;
+
+        button.addEventListener("click", async () => {
+            if (!Store.loggedIn) return Router.go("/account/login");
+            if (busy) return;
+            busy = true;
+            try {
+                await API.setSaved(collection, movieId, !saved);
+                saved = !saved;
+                show();
+            } catch (e) {
+                console.error(e);
+                showError(e.status === 401 ? e.message : "We couldn't update your list. Please try again.");
+            } finally {
+                busy = false;
+            }
+        });
+
+        if (!Store.loggedIn) return;
+        busy = true;
+        try {
+            // shortcut: loads the whole list to check one movie, add an endpoint if lists grow to thousands
+            saved = (await API.getCollection(collection)).some((movie) => movie.id === movieId);
+            show();
+        } catch (e) {
+            console.error(e);
+        } finally {
+            busy = false;
+        }
     }
 }
 

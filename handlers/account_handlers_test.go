@@ -46,6 +46,21 @@ func (fakeAccounts) GetUser(id int) (models.User, error) {
 	return testUser, nil
 }
 
+func (fakeAccounts) GetCollection(userID int, collection string) ([]models.Movie, error) {
+	return []models.Movie{{ID: 1, Title: collection}}, nil
+}
+
+func (fakeAccounts) SaveToCollection(userID, movieID int, collection string) error {
+	if movieID != 1 {
+		return data.ErrMovieNotFound
+	}
+	return nil
+}
+
+func (fakeAccounts) RemoveFromCollection(userID, movieID int, collection string) error {
+	return nil
+}
+
 func newTestAccountHandler(t *testing.T) *AccountHandler {
 	t.Helper()
 	log, err := logger.NewLogger(filepath.Join(t.TempDir(), "test.log"))
@@ -127,6 +142,44 @@ func TestRequireLogin(t *testing.T) {
 		}
 		if tt.status == 200 && !strings.Contains(rec.Body.String(), testUser.Email) {
 			t.Errorf("%s: body = %s", name, rec.Body)
+		}
+	}
+}
+
+func TestCollections(t *testing.T) {
+	h := newTestAccountHandler(t)
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /{collection}", h.RequireLogin(h.GetCollection))
+	mux.HandleFunc("PUT /{collection}/{id}", h.RequireLogin(h.SaveToCollection))
+	mux.HandleFunc("DELETE /{collection}/{id}", h.RequireLogin(h.RemoveFromCollection))
+	jwt, _ := token.Create(testSecret, testUser.ID)
+
+	for _, tt := range []struct {
+		method, url string
+		status      int
+		body        string
+	}{
+		{"GET", "/favorites", 200, `"title":"favorite"`},
+		{"GET", "/watchlist", 200, `"title":"watchlist"`},
+		{"GET", "/other", 404, ""},
+		{"PUT", "/favorites/1", 204, ""},
+		{"PUT", "/favorites/2", 404, "Movie not found"},
+		{"PUT", "/favorites/abc", 400, "Invalid ID"},
+		{"PUT", "/other/1", 404, ""},
+		{"DELETE", "/watchlist/1", 204, ""},
+	} {
+		for _, loggedIn := range []bool{true, false} {
+			req := httptest.NewRequest(tt.method, tt.url, nil)
+			status, body := http.StatusUnauthorized, ""
+			if loggedIn {
+				req.Header.Set("Authorization", "Bearer "+jwt)
+				status, body = tt.status, tt.body
+			}
+			rec := httptest.NewRecorder()
+			mux.ServeHTTP(rec, req)
+			if rec.Code != status || !strings.Contains(rec.Body.String(), body) {
+				t.Errorf("%s %s loggedIn=%v: got %d %s, want %d %s", tt.method, tt.url, loggedIn, rec.Code, rec.Body, status, body)
+			}
 		}
 	}
 }

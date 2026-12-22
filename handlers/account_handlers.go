@@ -106,6 +106,46 @@ func (h *AccountHandler) GetAccount(w http.ResponseWriter, r *http.Request) {
 	writeJSONResponse(w, h.logger, user)
 }
 
+// relationTypes maps the collection names in URLs to the values in the database.
+var relationTypes = map[string]string{"favorites": "favorite", "watchlist": "watchlist"}
+
+func (h *AccountHandler) GetCollection(w http.ResponseWriter, r *http.Request) {
+	relation, ok := relationTypes[r.PathValue("collection")]
+	if !ok {
+		http.NotFound(w, r)
+		return
+	}
+	movies, err := h.storage.GetCollection(userID(r), relation)
+	if h.handleError(w, err) {
+		return
+	}
+	writeJSONResponse(w, h.logger, movies)
+}
+
+func (h *AccountHandler) SaveToCollection(w http.ResponseWriter, r *http.Request) {
+	h.changeCollection(w, r, h.storage.SaveToCollection)
+}
+
+func (h *AccountHandler) RemoveFromCollection(w http.ResponseWriter, r *http.Request) {
+	h.changeCollection(w, r, h.storage.RemoveFromCollection)
+}
+
+func (h *AccountHandler) changeCollection(w http.ResponseWriter, r *http.Request, change func(userID, movieID int, collection string) error) {
+	relation, ok := relationTypes[r.PathValue("collection")]
+	if !ok {
+		http.NotFound(w, r)
+		return
+	}
+	movieID, ok := parseID(w, r.PathValue("id"))
+	if !ok {
+		return
+	}
+	if h.handleError(w, change(userID(r), movieID, relation)) {
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
+}
+
 func (h *AccountHandler) handleError(w http.ResponseWriter, err error) bool {
 	switch {
 	case err == nil:
@@ -116,6 +156,8 @@ func (h *AccountHandler) handleError(w http.ResponseWriter, err error) bool {
 		http.Error(w, "Wrong email or password", http.StatusUnauthorized)
 	case errors.Is(err, data.ErrUserNotFound): // valid token, but the account is gone
 		http.Error(w, "Please log in again", http.StatusUnauthorized)
+	case errors.Is(err, data.ErrMovieNotFound):
+		http.Error(w, "Movie not found", http.StatusNotFound)
 	default:
 		h.logger.Error("Account request failed", err)
 		http.Error(w, "Internal server error", http.StatusInternalServerError)

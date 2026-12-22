@@ -5,6 +5,7 @@ import (
 	"errors"
 
 	"frontendmaster.com/reelingit/models"
+	"github.com/lib/pq"
 	"golang.org/x/crypto/bcrypt"
 )
 
@@ -73,4 +74,33 @@ func (r *AccountRepository) GetUser(id int) (models.User, error) {
 		return models.User{}, ErrUserNotFound
 	}
 	return user, err
+}
+
+// The collection argument is a user_movies.relation_type: "favorite" or "watchlist".
+
+func (r *AccountRepository) GetCollection(userID int, collection string) ([]models.Movie, error) {
+	return queryAll(r.db, scanMovie, selectMovies+`
+		JOIN user_movies ON movie_id = movies.id
+		WHERE user_id = $1 AND relation_type = $2
+		ORDER BY time_added DESC`, userID, collection)
+}
+
+// SaveToCollection does nothing if the movie is already in the collection.
+func (r *AccountRepository) SaveToCollection(userID, movieID int, collection string) error {
+	_, err := r.db.Exec(`
+		INSERT INTO user_movies (user_id, movie_id, relation_type) VALUES ($1, $2, $3)
+		ON CONFLICT DO NOTHING`, userID, movieID, collection)
+
+	var pqErr *pq.Error
+	if errors.As(err, &pqErr) && pqErr.Constraint == "user_movies_movie_id_fkey" {
+		return ErrMovieNotFound
+	}
+	return err
+}
+
+func (r *AccountRepository) RemoveFromCollection(userID, movieID int, collection string) error {
+	_, err := r.db.Exec(`
+		DELETE FROM user_movies
+		WHERE user_id = $1 AND movie_id = $2 AND relation_type = $3`, userID, movieID, collection)
+	return err
 }

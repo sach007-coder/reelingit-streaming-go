@@ -63,6 +63,9 @@ func main() {
 	http.HandleFunc("POST /api/account/register", accountHandler.Register)
 	http.HandleFunc("POST /api/account/authenticate", accountHandler.Authenticate)
 	http.HandleFunc("GET /api/account", accountHandler.RequireLogin(accountHandler.GetAccount))
+	http.HandleFunc("GET /api/account/{collection}", accountHandler.RequireLogin(accountHandler.GetCollection))
+	http.HandleFunc("PUT /api/account/{collection}/{id}", accountHandler.RequireLogin(accountHandler.SaveToCollection))
+	http.HandleFunc("DELETE /api/account/{collection}/{id}", accountHandler.RequireLogin(accountHandler.RemoveFromCollection))
 
 	// Page URLs that only exist in the frontend router get index.html, so a refresh works.
 	serveIndex := func(w http.ResponseWriter, r *http.Request) {

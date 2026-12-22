@@ -14,4 +14,7 @@ type AccountStorage interface {
 	Register(name, email, password string) (models.User, error)
 	Authenticate(email, password string) (models.User, error)
 	GetUser(id int) (models.User, error)
+	GetCollection(userID int, collection string) ([]models.Movie, error)
+	SaveToCollection(userID, movieID int, collection string) error
+	RemoveFromCollection(userID, movieID int, collection string) error
 }
