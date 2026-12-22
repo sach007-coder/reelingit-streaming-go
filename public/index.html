@@ -23,6 +23,9 @@
                 <li><a href="/" class="navlink">Movies</a></li>
             </ul>
         </nav>
+        <form id="search" role="search">
+            <input type="search" name="q" placeholder="Search movies" aria-label="Search movies">
+        </form>
     </header>
 
     <main></main>
@@ -30,6 +33,12 @@
     <footer>
         <p>ReelingIt</p>
     </footer>
+
+    <dialog id="alert-modal" aria-labelledby="alert-title">
+        <h3 id="alert-title">Something went wrong</h3>
+        <p></p>
+        <form method="dialog"><button class="action-btn">OK</button></form>
+    </dialog>
 
     <template id="template-home">
         <section class="vertical-scroll" id="top-10">
@@ -41,6 +50,28 @@
         <section class="vertical-scroll" id="random">
             <h2>Something to watch today</h2>
             <ul>
+                <animated-loading data-elements="5" data-width="150px" data-height="220px"></animated-loading>
+            </ul>
+        </section>
+    </template>
+
+    <template id="template-movies">
+        <section>
+            <div id="search-header">
+                <h2></h2>
+                <div id="filters">
+                    <select id="genre" aria-label="Filter by genre">
+                        <option value="">All genres</option>
+                    </select>
+                    <select id="order" aria-label="Sort by">
+                        <option value="popularity">Sort by Popularity</option>
+                        <option value="score">Sort by Score</option>
+                        <option value="date">Sort by Release Date</option>
+                        <option value="name">Sort by Name</option>
+                    </select>
+                </div>
+            </div>
+            <ul id="movies-result">
                 <animated-loading data-elements="5" data-width="150px" data-height="220px"></animated-loading>
             </ul>
         </section>

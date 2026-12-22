@@ -39,7 +39,8 @@ const Router = {
             document.querySelector("main").replaceChildren(page);
         };
         if (document.startViewTransition) {
-            document.startViewTransition(update);
+            // Navigating again cancels the animation, which is fine: the page update still runs.
+            document.startViewTransition(update).ready.catch(() => {});
         } else {
             update();
         }
