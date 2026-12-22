@@ -1,12 +1,16 @@
 package main
 
 import (
+	"database/sql"
 	"fmt"
 	"log"
 	"net/http"
+	"os"
 
 	"frontendmaster.com/reelingit/handlers"
 	"frontendmaster.com/reelingit/logger"
+	"github.com/joho/godotenv"
+	_ "github.com/lib/pq"
 )
 
 func intializeLogger() *logger.Logger {
@@ -20,8 +24,26 @@ func intializeLogger() *logger.Logger {
 }
 
 func main() {
+	if err := godotenv.Load(); err != nil {
+		log.Printf("No .env file loaded: %v", err)
+	}
+
 	logInstance := intializeLogger()
 	defer logInstance.Close()
+
+	dbConnStr := os.Getenv("DATABASE_URL")
+	if dbConnStr == "" {
+		log.Fatal("DATABASE_URL is not set, see .env.example")
+	}
+	db, err := sql.Open("postgres", dbConnStr)
+	if err != nil {
+		log.Fatalf("failed to open database: %v", err)
+	}
+	defer db.Close()
+	// sql.Open does not connect, so check the database is reachable before serving.
+	if err := db.Ping(); err != nil {
+		log.Fatalf("failed to connect to database: %v", err)
+	}
 
 	movieHandler := handlers.NewMovieHandler(logInstance)
 
@@ -33,7 +55,7 @@ func main() {
 
 	const address = "localhost:9835"
 
-	err := http.ListenAndServe(address, nil)
+	err = http.ListenAndServe(address, nil)
 
 	if err != nil {
 		logInstance.Error("server failed", err)
