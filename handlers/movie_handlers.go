@@ -2,18 +2,23 @@ package handlers
 
 import (
 	"encoding/json"
+	"errors"
 	"net/http"
+	"strconv"
+	"strings"
+	"unicode/utf8"
 
+	"frontendmaster.com/reelingit/data"
 	"frontendmaster.com/reelingit/logger"
-	"frontendmaster.com/reelingit/models"
 )
 
 type MovieHandler struct {
-	logger *logger.Logger
+	storage data.MovieStorage
+	logger  *logger.Logger
 }
 
-func NewMovieHandler(log *logger.Logger) *MovieHandler {
-	return &MovieHandler{logger: log}
+func NewMovieHandler(storage data.MovieStorage, log *logger.Logger) *MovieHandler {
+	return &MovieHandler{storage: storage, logger: log}
 }
 
 // Utility functions
@@ -29,50 +34,75 @@ func (h *MovieHandler) writeJSONResponse(w http.ResponseWriter, data interface{}
 	return nil
 }
 
+// respond sends the result of a storage call: the data, a 404, or a 500 that hides the real error.
+func (h *MovieHandler) respond(w http.ResponseWriter, result any, err error, what string) {
+	if errors.Is(err, data.ErrMovieNotFound) {
+		http.Error(w, "Movie not found", http.StatusNotFound)
+		return
+	}
+	if err != nil {
+		h.logger.Error("Failed to get "+what, err)
+		http.Error(w, "Internal server error", http.StatusInternalServerError)
+		return
+	}
+	if h.writeJSONResponse(w, result) == nil {
+		h.logger.Info("Successfully served " + what)
+	}
+}
+
+// parseID limits IDs to 32 bits because that is the size of the database column.
+func parseID(w http.ResponseWriter, idStr string) (int, bool) {
+	id, err := strconv.ParseInt(idStr, 10, 32)
+	if err != nil {
+		http.Error(w, "Invalid ID", http.StatusBadRequest)
+		return 0, false
+	}
+	return int(id), true
+}
+
 func (h *MovieHandler) GetTopMovies(w http.ResponseWriter, r *http.Request) {
-	movies := []models.Movie{
-		{
-			ID:          1,
-			TMDB_ID:     101,
-			Title:       "The Hacker",
-			ReleaseYear: 2022,
-			Genres: []models.Genre{
-				{ID: 1, Name: "Thriller"},
-			},
-			Keywords: []string{"hacking", "cybercrime"},
-			Casting: []models.Actor{
-				{ID: 1, FirstName: "Jane", LastName: "Doe"},
-			},
-		},
-		{
-			ID:          2,
-			TMDB_ID:     102,
-			Title:       "Space Dreams",
-			ReleaseYear: 2020,
-			Genres: []models.Genre{
-				{ID: 2, Name: "Sci-Fi"},
-			},
-			Keywords: []string{"space", "exploration"},
-			Casting: []models.Actor{
-				{ID: 2, FirstName: "John", LastName: "Star"},
-			},
-		},
-		{
-			ID:          3,
-			TMDB_ID:     103,
-			Title:       "The Lost City",
-			ReleaseYear: 2019,
-			Genres: []models.Genre{
-				{ID: 3, Name: "Adventure"},
-			},
-			Keywords: []string{"jungle", "treasure"},
-			Casting: []models.Actor{
-				{ID: 3, FirstName: "Lara", LastName: "Hunt"},
-			},
-		},
+	movies, err := h.storage.GetTopMovies()
+	h.respond(w, movies, err, "top movies")
+}
+
+func (h *MovieHandler) GetRandomMovies(w http.ResponseWriter, r *http.Request) {
+	movies, err := h.storage.GetRandomMovies()
+	h.respond(w, movies, err, "random movies")
+}
+
+func (h *MovieHandler) SearchMovies(w http.ResponseWriter, r *http.Request) {
+	params := r.URL.Query()
+
+	name := strings.TrimSpace(params.Get("q"))
+	// Postgres rejects this text, so answer 400 instead of failing with a 500.
+	if !utf8.ValidString(name) || strings.ContainsRune(name, 0) {
+		http.Error(w, "Invalid search text", http.StatusBadRequest)
+		return
 	}
 
-	if h.writeJSONResponse(w, movies) == nil {
-		h.logger.Info("Successfully served top movies")
+	var genre *int
+	if genreStr := params.Get("genre"); genreStr != "" {
+		id, ok := parseID(w, genreStr)
+		if !ok {
+			return
+		}
+		genre = &id
 	}
+
+	movies, err := h.storage.SearchMoviesByName(name, params.Get("order"), genre)
+	h.respond(w, movies, err, "search results")
+}
+
+func (h *MovieHandler) GetMovie(w http.ResponseWriter, r *http.Request) {
+	id, ok := parseID(w, r.PathValue("id"))
+	if !ok {
+		return
+	}
+	movie, err := h.storage.GetMovieByID(id)
+	h.respond(w, movie, err, "movie "+strconv.Itoa(id))
+}
+
+func (h *MovieHandler) GetGenres(w http.ResponseWriter, r *http.Request) {
+	genres, err := h.storage.GetAllGenres()
+	h.respond(w, genres, err, "genres")
 }

@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"os"
 
+	"frontendmaster.com/reelingit/data"
 	"frontendmaster.com/reelingit/handlers"
 	"frontendmaster.com/reelingit/logger"
 	"github.com/joho/godotenv"
@@ -45,9 +46,13 @@ func main() {
 		log.Fatalf("failed to connect to database: %v", err)
 	}
 
-	movieHandler := handlers.NewMovieHandler(logInstance)
+	movieHandler := handlers.NewMovieHandler(data.NewMovieRepository(db), logInstance)
 
-	http.HandleFunc("/api/movies/top", movieHandler.GetTopMovies)
+	http.HandleFunc("GET /api/movies/top", movieHandler.GetTopMovies)
+	http.HandleFunc("GET /api/movies/random", movieHandler.GetRandomMovies)
+	http.HandleFunc("GET /api/movies/search", movieHandler.SearchMovies)
+	http.HandleFunc("GET /api/movies/{id}", movieHandler.GetMovie)
+	http.HandleFunc("GET /api/genres", movieHandler.GetGenres)
 
 	http.Handle("/", http.FileServer(http.Dir("public")))
 
