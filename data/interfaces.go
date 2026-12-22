@@ -9,3 +9,9 @@ type MovieStorage interface {
 	SearchMoviesByName(name string, order string, genre *int) ([]models.Movie, error)
 	GetAllGenres() ([]models.Genre, error)
 }
+
+type AccountStorage interface {
+	Register(name, email, password string) (models.User, error)
+	Authenticate(email, password string) (models.User, error)
+	GetUser(id int) (models.User, error)
+}

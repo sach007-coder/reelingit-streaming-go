@@ -37,7 +37,8 @@ var likeEscaper = strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`)
 
 func (r *MovieRepository) SearchMoviesByName(name string, order string, genre *int) ([]models.Movie, error) {
 	// Column names cannot be query parameters, so only these fixed values reach the SQL.
-	orderBy := "popularity DESC"
+	// By default, movies with the text in the title come before those with it only in the overview.
+	orderBy := "title ILIKE $1 DESC, popularity DESC"
 	switch order {
 	case "score":
 		orderBy = "score DESC"

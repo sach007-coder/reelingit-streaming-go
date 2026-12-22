@@ -36,6 +36,10 @@ func main() {
 	if dbConnStr == "" {
 		log.Fatal("DATABASE_URL is not set, see .env.example")
 	}
+	jwtSecret := os.Getenv("JWT_SECRET")
+	if len(jwtSecret) < 32 {
+		log.Fatal("JWT_SECRET must have at least 32 characters, see .env.example")
+	}
 	db, err := sql.Open("postgres", dbConnStr)
 	if err != nil {
 		log.Fatalf("failed to open database: %v", err)
@@ -54,12 +58,20 @@ func main() {
 	http.HandleFunc("GET /api/movies/{id}", movieHandler.GetMovie)
 	http.HandleFunc("GET /api/genres", movieHandler.GetGenres)
 
+	accountHandler := handlers.NewAccountHandler(data.NewAccountRepository(db), []byte(jwtSecret), logInstance)
+
+	http.HandleFunc("POST /api/account/register", accountHandler.Register)
+	http.HandleFunc("POST /api/account/authenticate", accountHandler.Authenticate)
+	http.HandleFunc("GET /api/account", accountHandler.RequireLogin(accountHandler.GetAccount))
+
 	// Page URLs that only exist in the frontend router get index.html, so a refresh works.
 	serveIndex := func(w http.ResponseWriter, r *http.Request) {
 		http.ServeFile(w, r, "public/index.html")
 	}
 	http.HandleFunc("GET /movies", serveIndex)
 	http.HandleFunc("GET /movies/", serveIndex)
+	http.HandleFunc("GET /account", serveIndex)
+	http.HandleFunc("GET /account/", serveIndex)
 
 	http.Handle("/", http.FileServer(http.Dir("public")))
 

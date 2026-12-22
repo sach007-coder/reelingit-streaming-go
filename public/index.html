@@ -21,6 +21,7 @@
         <nav>
             <ul>
                 <li><a href="/" class="navlink">Movies</a></li>
+                <li><a href="/account" class="navlink">My Account</a></li>
             </ul>
         </nav>
         <form id="search" role="search">
@@ -99,6 +100,46 @@
             <p id="overview"></p>
             <ul id="cast"></ul>
         </article>
+    </template>
+
+    <template id="template-register">
+        <section>
+            <h2>Create an Account</h2>
+            <form>
+                <label for="register-name">Name</label>
+                <input type="text" id="register-name" name="name" required maxlength="100" autocomplete="name">
+                <label for="register-email">Email</label>
+                <input type="email" id="register-email" name="email" required autocomplete="email">
+                <label for="register-password">Password (at least 8 characters)</label>
+                <input type="password" id="register-password" name="password" required minlength="8" maxlength="72" autocomplete="new-password">
+                <label for="register-password-confirm">Confirm password</label>
+                <input type="password" id="register-password-confirm" required autocomplete="new-password">
+                <button>Register</button>
+                <p>Already have an account? <a href="/account/login" class="navlink">Log in</a></p>
+            </form>
+        </section>
+    </template>
+
+    <template id="template-login">
+        <section>
+            <h2>Log In</h2>
+            <form>
+                <label for="login-email">Email</label>
+                <input type="email" id="login-email" name="email" required autocomplete="email">
+                <label for="login-password">Password</label>
+                <input type="password" id="login-password" name="password" required autocomplete="current-password">
+                <button>Log In</button>
+                <p>No account yet? <a href="/account/register" class="navlink">Register</a></p>
+            </form>
+        </section>
+    </template>
+
+    <template id="template-account">
+        <section id="account">
+            <h2>My Account</h2>
+            <p></p>
+            <button id="logout">Log out</button>
+        </section>
     </template>
 </body>
 

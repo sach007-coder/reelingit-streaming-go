@@ -22,11 +22,11 @@ func NewMovieHandler(storage data.MovieStorage, log *logger.Logger) *MovieHandle
 }
 
 // Utility functions
-func (h *MovieHandler) writeJSONResponse(w http.ResponseWriter, data interface{}) error {
+func writeJSONResponse(w http.ResponseWriter, log *logger.Logger, data any) error {
 	w.Header().Set("Content-Type", "application/json")
 
 	if err := json.NewEncoder(w).Encode(data); err != nil {
-		h.logger.Error("Failed to encode response", err)
+		log.Error("Failed to encode response", err)
 		http.Error(w, "Failed to encode response", http.StatusInternalServerError)
 		return err
 	}
@@ -45,9 +45,14 @@ func (h *MovieHandler) respond(w http.ResponseWriter, result any, err error, wha
 		http.Error(w, "Internal server error", http.StatusInternalServerError)
 		return
 	}
-	if h.writeJSONResponse(w, result) == nil {
+	if writeJSONResponse(w, h.logger, result) == nil {
 		h.logger.Info("Successfully served " + what)
 	}
+}
+
+// validText reports whether Postgres can store s, so bad input gets a 400 and not a 500.
+func validText(s string) bool {
+	return utf8.ValidString(s) && !strings.ContainsRune(s, 0)
 }
 
 // parseID limits IDs to 32 bits because that is the size of the database column.
@@ -74,8 +79,7 @@ func (h *MovieHandler) SearchMovies(w http.ResponseWriter, r *http.Request) {
 	params := r.URL.Query()
 
 	name := strings.TrimSpace(params.Get("q"))
-	// Postgres rejects this text, so answer 400 instead of failing with a 500.
-	if !utf8.ValidString(name) || strings.ContainsRune(name, 0) {
+	if !validText(name) {
 		http.Error(w, "Invalid search text", http.StatusBadRequest)
 		return
 	}

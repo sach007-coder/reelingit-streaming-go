@@ -59,6 +59,9 @@ func TestSearchMovies(t *testing.T) {
 	if m := search("INTERSTELLAR", "", nil); len(m) == 0 || m[0].Title != "Interstellar" {
 		t.Errorf("case-insensitive search failed: %+v", m)
 	}
+	if m := search("star wars", "", nil); !strings.Contains(m[0].Title, "Star Wars") {
+		t.Errorf("title matches should come first, got %q", m[0].Title)
+	}
 	if m := search("'; DROP TABLE movies; --", "", nil); m == nil || len(m) != 0 {
 		t.Errorf("injection text should match nothing, got %+v", m)
 	}

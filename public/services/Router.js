@@ -1,4 +1,5 @@
 import { routes } from "./Routes.js";
+import Store from "./Store.js";
 
 const Router = {
     init: () => {
@@ -21,9 +22,14 @@ const Router = {
     // Shows the page that matches the current URL.
     render: () => {
         let page;
-        for (const { path, component } of routes) {
+        for (const { path, component, loggedIn } of routes) {
             const match = path.exec(location.pathname);
             if (match) {
+                if (loggedIn && !Store.loggedIn) {
+                    // Replace the URL, so Back does not return here and redirect again.
+                    history.replaceState(null, "", "/account/login");
+                    return Router.render();
+                }
                 page = new component();
                 page.params = match.slice(1);
                 break;
