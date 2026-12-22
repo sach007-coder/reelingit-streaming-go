@@ -1,0 +1,15 @@
+.DS_Store
+
+# secrets
+.env
+.env.*
+!.env.example
+
+# build output and logs
+/reelingit
+/tmp/
+*.log
+
+# course material, kept locally only
+/assets/slides.pdf
+/Screenshot*.png
