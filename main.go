@@ -54,6 +54,11 @@ func main() {
 	http.HandleFunc("GET /api/movies/{id}", movieHandler.GetMovie)
 	http.HandleFunc("GET /api/genres", movieHandler.GetGenres)
 
+	// Page URLs that only exist in the frontend router get index.html, so a refresh works.
+	http.HandleFunc("GET /movies/", func(w http.ResponseWriter, r *http.Request) {
+		http.ServeFile(w, r, "public/index.html")
+	})
+
 	http.Handle("/", http.FileServer(http.Dir("public")))
 
 	fmt.Println("Serving the files on http://localhost:9835")

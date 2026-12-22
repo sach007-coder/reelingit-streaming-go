@@ -1,5 +1,74 @@
 <!DOCTYPE html>
-<title>hello from go</title>
-<h1>hello from go
-    
-</h1>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ReelingIt - Movies</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;700&display=swap">
+    <link rel="stylesheet" href="/styles.css">
+    <meta name="theme-color" content="#56bce8">
+    <link rel="manifest" href="/app.webmanifest">
+    <link rel="icon" href="/images/icon.png" type="image/png">
+    <script src="/app.js" type="module"></script>
+</head>
+
+<body>
+    <header>
+        <h1>
+            <a href="/" class="navlink"><img src="/images/logo.png" height="35" alt="ReelingIt"></a>
+        </h1>
+        <nav>
+            <ul>
+                <li><a href="/" class="navlink">Movies</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main></main>
+
+    <footer>
+        <p>ReelingIt</p>
+    </footer>
+
+    <template id="template-home">
+        <section class="vertical-scroll" id="top-10">
+            <h2>This Week's Top 10</h2>
+            <ul>
+                <animated-loading data-elements="5" data-width="150px" data-height="220px"></animated-loading>
+            </ul>
+        </section>
+        <section class="vertical-scroll" id="random">
+            <h2>Something to watch today</h2>
+            <ul>
+                <animated-loading data-elements="5" data-width="150px" data-height="220px"></animated-loading>
+            </ul>
+        </section>
+    </template>
+
+    <template id="template-movie-details">
+        <article id="movie">
+            <h2></h2>
+            <h3></h3>
+            <header>
+                <img alt="Poster">
+                <youtube-embed id="trailer"></youtube-embed>
+                <section id="actions">
+                    <dl id="metadata">
+                        <dt>Release Year</dt>
+                        <dd id="release-year"></dd>
+                        <dt>Score</dt>
+                        <dd id="score"></dd>
+                        <dt>Original language</dt>
+                        <dd id="language"></dd>
+                    </dl>
+                </section>
+            </header>
+            <ul id="genres"></ul>
+            <p id="overview"></p>
+            <ul id="cast"></ul>
+        </article>
+    </template>
+</body>
+
+</html>
