@@ -1,6 +1,9 @@
 package data
 
-import "frontendmaster.com/reelingit/models"
+import (
+	"frontendmaster.com/reelingit/models"
+	"github.com/go-webauthn/webauthn/webauthn"
+)
 
 type MovieStorage interface {
 	GetTopMovies() ([]models.Movie, error)
@@ -17,4 +20,9 @@ type AccountStorage interface {
 	GetCollection(userID int, collection string) ([]models.Movie, error)
 	SaveToCollection(userID, movieID int, collection string) error
 	RemoveFromCollection(userID, movieID int, collection string) error
+}
+
+type PasskeyStorage interface {
+	GetPasskeyUser(userID int) (models.PasskeyUser, error)
+	SavePasskey(userID int, passkey webauthn.Credential) error
 }

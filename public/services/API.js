@@ -14,6 +14,11 @@ const API = {
     getCollection: (collection) => API.fetchLoggedIn(`account/${collection}`),
     setSaved: (collection, movieId, saved) =>
         API.fetchLoggedIn(`account/${collection}/${movieId}`, { method: saved ? "PUT" : "DELETE" }),
+    beginPasskeyRegistration: () => API.fetchLoggedIn("passkey/registration-begin", { method: "POST" }),
+    endPasskeyRegistration: (passkey) =>
+        API.fetchLoggedIn("passkey/registration-end", { method: "POST", body: JSON.stringify(passkey) }),
+    beginPasskeyLogin: () => API.fetch("passkey/authentication-begin", { method: "POST" }),
+    endPasskeyLogin: (passkey) => API.fetch("passkey/authentication-end", { method: "POST", body: JSON.stringify(passkey) }),
     // Throws on failure so each page can decide what to show.
     fetch: async (service, options) => {
         const response = await fetch(API.baseURL + service, options);

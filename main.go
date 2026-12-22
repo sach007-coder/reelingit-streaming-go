@@ -14,6 +14,8 @@ import (
 	_ "github.com/lib/pq"
 )
 
+const address = "localhost:9835"
+
 func intializeLogger() *logger.Logger {
 	logInstance, err := logger.NewLogger("movies.log")
 
@@ -67,6 +69,20 @@ func main() {
 	http.HandleFunc("PUT /api/account/{collection}/{id}", accountHandler.RequireLogin(accountHandler.SaveToCollection))
 	http.HandleFunc("DELETE /api/account/{collection}/{id}", accountHandler.RequireLogin(accountHandler.RemoveFromCollection))
 
+	passkeyRepo, err := data.NewPasskeyRepository(db)
+	if err != nil {
+		log.Fatalf("failed to prepare passkey storage: %v", err)
+	}
+	passkeyHandler, err := handlers.NewPasskeyHandler(passkeyRepo, accountHandler, "localhost", "http://"+address)
+	if err != nil {
+		log.Fatalf("failed to set up passkeys: %v", err)
+	}
+
+	http.HandleFunc("POST /api/passkey/registration-begin", accountHandler.RequireLogin(passkeyHandler.BeginRegistration))
+	http.HandleFunc("POST /api/passkey/registration-end", accountHandler.RequireLogin(passkeyHandler.EndRegistration))
+	http.HandleFunc("POST /api/passkey/authentication-begin", passkeyHandler.BeginLogin)
+	http.HandleFunc("POST /api/passkey/authentication-end", passkeyHandler.EndLogin)
+
 	// Page URLs that only exist in the frontend router get index.html, so a refresh works.
 	serveIndex := func(w http.ResponseWriter, r *http.Request) {
 		http.ServeFile(w, r, "public/index.html")
@@ -78,9 +94,7 @@ func main() {
 
 	http.Handle("/", http.FileServer(http.Dir("public")))
 
-	fmt.Println("Serving the files on http://localhost:9835")
-
-	const address = "localhost:9835"
+	fmt.Println("Serving the files on http://" + address)
 
 	err = http.ListenAndServe(address, nil)
 
