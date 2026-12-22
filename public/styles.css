@@ -352,6 +352,10 @@ button:hover {
     height: 300px;
 }
 
+#movie header img:not([src]) {
+    display: none;
+}
+
 #movie #genres {
     display: flex;
     margin-top: 10px;

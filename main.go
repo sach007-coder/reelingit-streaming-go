@@ -52,7 +52,8 @@ func main() {
 		log.Fatalf("failed to connect to database: %v", err)
 	}
 
-	movieHandler := handlers.NewMovieHandler(data.NewMovieRepository(db), logInstance)
+	movieRepo := data.NewMovieRepository(db)
+	movieHandler := handlers.NewMovieHandler(movieRepo, logInstance)
 
 	http.HandleFunc("GET /api/movies/top", movieHandler.GetTopMovies)
 	http.HandleFunc("GET /api/movies/random", movieHandler.GetRandomMovies)
@@ -83,14 +84,17 @@ func main() {
 	http.HandleFunc("POST /api/passkey/authentication-begin", passkeyHandler.BeginLogin)
 	http.HandleFunc("POST /api/passkey/authentication-end", passkeyHandler.EndLogin)
 
-	// Page URLs that only exist in the frontend router get index.html, so a refresh works.
-	serveIndex := func(w http.ResponseWriter, r *http.Request) {
-		http.ServeFile(w, r, "public/index.html")
+	pageHandler, err := handlers.NewPageHandler("public/index.html", movieRepo, logInstance)
+	if err != nil {
+		log.Fatalf("failed to load index.html: %v", err)
 	}
-	http.HandleFunc("GET /movies", serveIndex)
-	http.HandleFunc("GET /movies/", serveIndex)
-	http.HandleFunc("GET /account", serveIndex)
-	http.HandleFunc("GET /account/", serveIndex)
+
+	http.HandleFunc("GET /{$}", pageHandler.ServeIndex)
+	http.HandleFunc("GET /movies/{id}", pageHandler.ServeMovie)
+	// These URLs only exist in the frontend router, so a refresh needs index.html too.
+	http.HandleFunc("GET /movies", pageHandler.ServeIndex)
+	http.HandleFunc("GET /account", pageHandler.ServeIndex)
+	http.HandleFunc("GET /account/", pageHandler.ServeIndex)
 
 	http.Handle("/", http.FileServer(http.Dir("public")))
 

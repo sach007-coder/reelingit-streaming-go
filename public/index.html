@@ -4,7 +4,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {{- with .Movie}}
+    <title>{{.Title}} - ReelingIt</title>
+    <meta name="description" content="{{with .Overview}}{{.}}{{end}}">
+    <meta property="og:title" content="{{.Title}}">
+    {{with .PosterURL}}<meta property="og:image" content="{{.}}">{{end}}
+    {{- else}}
     <title>ReelingIt - Movies</title>
+    {{- end}}
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;700&display=swap">
     <link rel="stylesheet" href="/styles.css">
     <meta name="theme-color" content="#56bce8">
@@ -31,7 +38,7 @@
         </form>
     </header>
 
-    <main></main>
+    <main>{{with .Movie}}<movie-details-page data-movie-id="{{.ID}}">{{template "movie" .}}</movie-details-page>{{end}}</main>
 
     <footer>
         <p>ReelingIt</p>
@@ -81,29 +88,7 @@
     </template>
 
     <template id="template-movie-details">
-        <article id="movie">
-            <h2></h2>
-            <h3></h3>
-            <header>
-                <img alt="Poster">
-                <youtube-embed id="trailer"></youtube-embed>
-                <section id="actions">
-                    <dl id="metadata">
-                        <dt>Release Year</dt>
-                        <dd id="release-year"></dd>
-                        <dt>Score</dt>
-                        <dd id="score"></dd>
-                        <dt>Original language</dt>
-                        <dd id="language"></dd>
-                    </dl>
-                    <button data-collection="favorites" data-label="Favorites">Add to Favorites</button>
-                    <button data-collection="watchlist" data-label="Watchlist">Add to Watchlist</button>
-                </section>
-            </header>
-            <ul id="genres"></ul>
-            <p id="overview"></p>
-            <ul id="cast"></ul>
-        </article>
+        {{template "movie" .Blank}}
     </template>
 
     <template id="template-collection">
@@ -159,3 +144,34 @@
 </body>
 
 </html>
+
+{{/* Used twice: filled in by the server on movie pages, and empty in the <template> for the browser. */}}
+{{define "movie"}}<article id="movie">
+            <h2>{{.Title}}</h2>
+            <h3>{{with .Tagline}}{{.}}{{end}}</h3>
+            <header>
+                <img {{with .PosterURL}}src="{{.}}"{{end}} alt="Poster">
+                <youtube-embed id="trailer" {{with .TrailerURL}}data-url="{{.}}"{{end}}>No trailer available</youtube-embed>
+                <section id="actions">
+                    <dl id="metadata">
+                        <dt>Release Year</dt>
+                        <dd id="release-year">{{with .ReleaseYear}}{{.}}{{else}}Unknown{{end}}</dd>
+                        <dt>Score</dt>
+                        <dd id="score">{{score .Score}}</dd>
+                        <dt>Original language</dt>
+                        <dd id="language">{{with .Language}}{{.}}{{end}}</dd>
+                    </dl>
+                    <button data-collection="favorites" data-label="Favorites">Add to Favorites</button>
+                    <button data-collection="watchlist" data-label="Watchlist">Add to Watchlist</button>
+                </section>
+            </header>
+            <ul id="genres">{{range .Genres}}<li>{{.Name}}</li>{{end}}</ul>
+            <p id="overview">{{with .Overview}}{{.}}{{end}}</p>
+            <ul id="cast">
+                {{- range .Casting}}
+                <li>
+                    <img loading="lazy" src="{{with .ImageURL}}{{.}}{{else}}/images/generic_actor.jpg{{end}}" alt="Picture of {{.FirstName}} {{.LastName}}">
+                    <p>{{.FirstName}} {{.LastName}}</p>
+                </li>
+                {{- end}}</ul>
+        </article>{{end}}

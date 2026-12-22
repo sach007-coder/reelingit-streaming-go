@@ -5,6 +5,9 @@ import Store from "../services/Store.js";
 
 export default class MovieDetailsPage extends HTMLElement {
     async connectedCallback() {
+        // The server already filled in this page, so only the buttons need code.
+        if (this.querySelector("#movie")) return this.setupSaveButtons(Number(this.dataset.movieId));
+
         this.innerHTML = `<animated-loading data-width="90%" data-height="300px"></animated-loading>`;
         try {
             this.render(await API.getMovieById(this.params[0]));
@@ -31,11 +34,9 @@ export default class MovieDetailsPage extends HTMLElement {
 
         const poster = this.querySelector("header img");
         if (movie.poster_url) poster.src = movie.poster_url;
-        else poster.remove();
 
         const trailer = this.querySelector("#trailer");
         if (movie.trailer_url) trailer.dataset.url = movie.trailer_url;
-        else trailer.textContent = "No trailer available";
 
         this.querySelector("#genres").replaceChildren(...movie.genres.map((genre) => {
             const li = document.createElement("li");
@@ -53,7 +54,11 @@ export default class MovieDetailsPage extends HTMLElement {
             return li;
         }));
 
-        this.querySelectorAll("button[data-collection]").forEach((button) => this.setupSaveButton(button, movie.id));
+        this.setupSaveButtons(movie.id);
+    }
+
+    setupSaveButtons(movieId) {
+        this.querySelectorAll("button[data-collection]").forEach((button) => this.setupSaveButton(button, movieId));
     }
 
     async setupSaveButton(button, movieId) {

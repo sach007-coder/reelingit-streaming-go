@@ -9,3 +9,6 @@ document.getElementById("search").addEventListener("submit", (event) => {
     event.preventDefault();
     Router.go(`/movies?${new URLSearchParams(new FormData(event.target))}`);
 });
+
+// Missing in browsers without support and on plain http outside localhost.
+navigator.serviceWorker?.register("/sw.js");

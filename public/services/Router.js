@@ -12,7 +12,8 @@ const Router = {
             Router.go(link.getAttribute("href"));
         });
         window.addEventListener("popstate", () => Router.render());
-        Router.render();
+        // Movie pages arrive from the server with their content, so keep it.
+        if (!document.querySelector("main").firstElementChild) Router.render();
     },
     go: (url) => {
         history.pushState(null, "", url);
