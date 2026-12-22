@@ -23,9 +23,7 @@ func main() {
 	logInstance := intializeLogger()
 	defer logInstance.Close()
 
-	movieHandler := &handlers.MovieHandler{
-		logger: logInstance,
-	}
+	movieHandler := handlers.NewMovieHandler(logInstance)
 
 	http.HandleFunc("/api/movies/top", movieHandler.GetTopMovies)
 

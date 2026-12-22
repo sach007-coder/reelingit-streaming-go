@@ -1,7 +1,6 @@
 package models
 
-
 type Genre struct {
-	ID int
+	ID   int
 	Name string
 }

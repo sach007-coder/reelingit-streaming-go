@@ -12,6 +12,10 @@ type MovieHandler struct {
 	logger *logger.Logger
 }
 
+func NewMovieHandler(log *logger.Logger) *MovieHandler {
+	return &MovieHandler{logger: log}
+}
+
 // Utility functions
 func (h *MovieHandler) writeJSONResponse(w http.ResponseWriter, data interface{}) error {
 	w.Header().Set("Content-Type", "application/json")
@@ -37,7 +41,7 @@ func (h *MovieHandler) GetTopMovies(w http.ResponseWriter, r *http.Request) {
 			},
 			Keywords: []string{"hacking", "cybercrime"},
 			Casting: []models.Actor{
-				{ID: 1, Name: "Jane Doe"},
+				{ID: 1, FirstName: "Jane", LastName: "Doe"},
 			},
 		},
 		{
@@ -50,7 +54,7 @@ func (h *MovieHandler) GetTopMovies(w http.ResponseWriter, r *http.Request) {
 			},
 			Keywords: []string{"space", "exploration"},
 			Casting: []models.Actor{
-				{ID: 2, Name: "John Star"},
+				{ID: 2, FirstName: "John", LastName: "Star"},
 			},
 		},
 		{
@@ -63,7 +67,7 @@ func (h *MovieHandler) GetTopMovies(w http.ResponseWriter, r *http.Request) {
 			},
 			Keywords: []string{"jungle", "treasure"},
 			Casting: []models.Actor{
-				{ID: 3, Name: "Lara Hunt"},
+				{ID: 3, FirstName: "Lara", LastName: "Hunt"},
 			},
 		},
 	}
