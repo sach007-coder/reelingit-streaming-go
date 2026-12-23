@@ -6,7 +6,7 @@ It has a Go backend and a frontend in plain HTML, CSS and JavaScript, with no we
 
 > Based on the Frontend Masters course
 > [Build a Fullstack App in Vanilla JS & Go](https://frontendmasters.com/courses/vanilla-js-go/) by Max Firtman.
-> The course provided the design, the movie data and the step-by-step guide, kept in [docs/COURSE.md](docs/COURSE.md).
+> The course provided the design, the movie data and the step-by-step guide.
 > See [what I changed](#differences-from-the-course).
 
 ## Features
@@ -77,6 +77,14 @@ import/        loads the movie data
 public/        frontend: components/, services/, sw.js, index.html
 ```
 
+## Key design decisions
+
+- **Standard library `net/http`, no framework:** Go's router already matches methods and path values, such as `GET /api/movies/{id}`, so a framework would add a dependency without adding much.
+- **No frontend framework:** Web Components split the page into parts, and a small router on the History API changes pages without a reload.
+- **Trailers are embedded, not streamed:** the database stores a YouTube link for each movie, and `<youtube-embed>` turns it into YouTube's player. YouTube handles the video, so this server and repo hold no video files.
+- **Authentication:** passwords are hashed with bcrypt. Logging in returns a signed JWT, and the `RequireLogin` middleware checks it on every account route. The user ID always comes from the token, never from the request.
+- **Passkeys:** the server stores only public keys, and each login challenge works once.
+
 ## Run it
 
 You need [Go 1.26+](https://go.dev/dl/) and [Docker](https://www.docker.com/).
@@ -87,13 +95,18 @@ You need [Go 1.26+](https://go.dev/dl/) and [Docker](https://www.docker.com/).
    ```
    In `.env`, replace `change-me` in both places with one password, and set `JWT_SECRET` to the output of `openssl rand -hex 32`.
 
-2. Start the database and load the movies (once):
+2. Download the movie data. It belongs to the course, so it isn't included here:
+   ```
+   curl -fL -o import/database-dump.sql https://raw.githubusercontent.com/firtman/go-vanillajs/main/import/database-dump.sql
+   ```
+
+3. Start the database and load the movies (once):
    ```
    docker compose up -d --wait
    go run ./import
    ```
 
-3. Start the app:
+4. Start the app:
    ```
    go run .
    ```

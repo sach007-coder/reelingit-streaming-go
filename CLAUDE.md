@@ -1,7 +1,7 @@
 # ReelingIt
 
 Movie discovery app: Go standard library backend, vanilla JS frontend, PostgreSQL. All 10 planned phases are done.
-`README.md` has the architecture, setup and API. `docs/COURSE.md` is the original course guide: use it for background only, its code has known bugs.
+`README.md` has the architecture, setup and API. `docs/COURSE.md` (local only, not in git) is the original course guide: use it for background only, its code has known bugs.
 
 ## Commands
 
@@ -17,7 +17,7 @@ Never run `docker compose down -v` without asking: it deletes the user's account
 ## Rules
 
 - No frameworks and no new libraries unless essential. Explain why if one is needed.
-- Never commit `.env`. Add new settings to `.env.example`.
+- Never commit `.env`, `import/database-dump.sql` or `docs/COURSE.md`. Add new settings to `.env.example`.
 - Keep `README.md` in step with features and endpoints.
 - The owner is learning: explain important changes in 1-2 lines they could use in an interview.
 

@@ -12,4 +12,14 @@
 
 # course material, kept locally only
 /assets/slides.pdf
+/docs/COURSE.md
 /Screenshot*.png
+
+# database dumps, certificates and video
+*.sql
+*.dump
+*.pem
+*.key
+*.mp4
+*.mov
+*.webm
